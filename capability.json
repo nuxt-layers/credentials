@@ -1,0 +1,367 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/credentials",
+  "version": "1.0.0-target",
+  "classification": "domain",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Credentials",
+      "contractVersion": "1",
+      "interfaces": [
+        "credential-issuance",
+        "credential-lifecycle",
+        "credential-status",
+        "credential-verification",
+        "credential-history",
+        "credential-mandates",
+        "credential-profiles",
+        "credential-operations",
+        "credential-sharing",
+        "credential-portability",
+        "credential-status-publication",
+        "credential-reconciliation",
+        "credential-disposition",
+        "credential-report-source",
+        "credential-events",
+        "credential-task-handlers",
+        "credential-settings",
+        "credential-errors",
+        "credential-http",
+        "credential-presentation",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "IAMIntegration",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Trusted caller, subject and issuer standing through IAM. Resource, tenant, grant and assurance decisions."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-validation",
+        "temporal-arithmetic"
+      ],
+      "purpose": "Use canonical qualified temporal behaviour. Use canonical qualified temporal behaviour. Use canonical qualified temporal behaviour."
+    },
+    {
+      "capability": "UUIDGenerator",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "generate-uuid"
+      ],
+      "purpose": "Allocate opaque owner identifiers."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "content-digests",
+        "authenticated-encryption",
+        "cryptographic-profiles"
+      ],
+      "purpose": "Shared cryptographic primitives and policy-compatible profiles. Shared cryptographic primitives and policy-compatible profiles. Shared cryptographic primitives and policy-compatible profiles."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "digital-signatures"
+      ],
+      "purpose": "Authorised signing and proof validation."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Project source-owned safe errors and outcome certainty."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "setting-declaration",
+        "effective-settings",
+        "setting-change"
+      ],
+      "purpose": "Configuration owns validation and effective technical settings. Configuration owns validation and effective technical settings. Configuration owns validation and effective technical settings."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Qualified field, purpose and lawful disclosure constraints. Qualified rights, retention and disposition."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "qualified-constraint"
+      ],
+      "purpose": "Qualified jurisdictional and scheme constraints."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "hold-instruction"
+      ],
+      "purpose": "Competent authority for holds and release."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Durable evidence custody separate from local state."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Technical diagnostic delivery."
+    },
+    {
+      "capability": "Qualification",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "award-decision"
+      ],
+      "purpose": "Source-owned award authority and status."
+    },
+    {
+      "capability": "AssessmentService",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "assessment-results"
+      ],
+      "purpose": "Final assessment claim facts, not qualification awards."
+    },
+    {
+      "capability": "Training",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "completion-decision"
+      ],
+      "purpose": "Source-owned final completion claim."
+    },
+    {
+      "capability": "Verification",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "issuer-trust",
+        "qualified-finding"
+      ],
+      "purpose": "Independent qualified issuer trust findings. Independent presented-proof assessment."
+    },
+    {
+      "capability": "Integrations",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "connection-management",
+        "provider-operation",
+        "callback-intake"
+      ],
+      "purpose": "Provider-neutral authenticated remote operation and reconciliation. Provider-neutral authenticated remote operation and reconciliation. Provider-neutral authenticated remote operation and reconciliation."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "approval-outcome"
+      ],
+      "purpose": "Verify completion bound to exact intent and revisions."
+    },
+    {
+      "capability": "Subscription",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "entitlement-decision"
+      ],
+      "purpose": "Evaluate actual commercial entitlement independently of permission."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Dispatch due owner work. Dispatch due owner work."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Transport only committed source events."
+    },
+    {
+      "capability": "Export",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "render-document"
+      ],
+      "purpose": "Render authorised representation."
+    },
+    {
+      "capability": "PublisherService",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "publication-query"
+      ],
+      "purpose": "Resolve authorised published template or representation content."
+    },
+    {
+      "capability": "Storage",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "file-placement",
+        "file-delivery",
+        "file-deletion"
+      ],
+      "purpose": "Scoped file custody/delivery/disposal. Scoped file custody/delivery/disposal. Scoped file custody/delivery/disposal."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "notice-intake"
+      ],
+      "purpose": "Handoff scoped notices without transferring status."
+    },
+    {
+      "capability": "Caching",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "cache-read",
+        "cache-write",
+        "cache-invalidation"
+      ],
+      "purpose": "Bounded revisioned profile and signed list cache. Bounded revisioned profile and signed list cache. Bounded revisioned profile and signed list cache."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Bounded redacted metrics/traces."
+    },
+    {
+      "capability": "Localisation",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "translation-handoff"
+      ],
+      "purpose": "Translate approved display content without modifying signed claims."
+    },
+    {
+      "capability": "ThemeManager",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Public semantic theme contract."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Shared accessible UI surfaces."
+    },
+    {
+      "capability": "Policy",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "policy-definition-intake",
+        "policy-evaluation"
+      ],
+      "purpose": "Register owner-defined policy definitions. Resolve and qualify applicable rules and required procedures."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./nuxt"
+  ],
+  "ports": [
+    {
+      "port": "CredentialsPersistence",
+      "optional": false,
+      "purpose": "Owner-scoped atomic transactions, migrations, enforcement and durable evidence/outbox."
+    },
+    {
+      "port": "CredentialsBindings",
+      "optional": false,
+      "purpose": "Selected canonical providers, trusted caller and current access."
+    },
+    {
+      "port": "CredentialsSource",
+      "optional": true,
+      "purpose": "At least one approved source decision provider for issuance; unavailable otherwise."
+    }
+  ],
+  "integration": {
+    "composition": "composeCredentials",
+    "core": "Framework-independent TypeScript",
+    "nuxt": "Optional ./nuxt; no independent domain logic"
+  }
+}
