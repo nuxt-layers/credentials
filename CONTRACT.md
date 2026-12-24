@@ -8,7 +8,7 @@
 | Status | Documentation target; no implementation, accepted package, release or verification established |
 | Authority | Approved Credentials conceptual design and governing architecture (see [RESOURCES.md](RESOURCES.md)) |
 
-The contract below covers the approved target scope; concrete target signatures and transport conventions in §8 supplement the approved observable requirements in §§1–7. No private source inspection is required. Provider bindings in §9 distinguish published target facets from unreconciled requirements; a missing binding cannot establish operational availability. The existing UUID Generator facet is maintained in §10. No public runtime exports exist on the reviewed master branch.
+The contract below covers the approved target scope; concrete target signatures and transport conventions in §8 supplement the approved observable requirements in §§1–7. No private source inspection is required. Provider bindings in §§8–9 identify the exact target provider facets and composition qualification. A missing or unaccepted binding cannot establish operational availability. The existing UUID Generator facet is maintained in §10. No public runtime exports exist on the reviewed master branch.
 
 ## 1. Purpose and ownership
 
@@ -418,7 +418,7 @@ Each screen has authorised default scope, clear breadcrumbs/back navigation, sel
 
 The presentation must feel like a trustworthy personal credential wallet and a professional issuing workspace, not a collection of database administration forms. Make the current task, relevant authority, status, next permitted action and result immediately apparent. Prefer familiar language such as “My credentials”, “Issue credential”, “Share”, “Verify” and “What this result means”; explain technical terms only when necessary. Distinguish the holder, issuer and verifier perspectives. Never present an issuer's administrative privileges in a holder's personal wallet.
 
-Apply the [shared visual language](https://github.com/nuxt-layers/architecture/blob/master/docs/standards/presentation-standard.md#22-shared-visual-language) and [UI presentation record](../../presentation/ui/presentation-record.md). The Configuration reference governs adaptive workspace patterns and Logging governs operational data density. The host owns its application shell, global navigation and Help entry point; Credentials supplies its own reusable rounded workspace, local icon-led navigation with text labels, selected neutral fill and bottom indicator, headings, contextual actions and content. Keep the active authorised issuer or personal context visible beneath the workspace title; show a context selector only when alternatives are genuinely available. Place the screen title and short task explanation before the primary action; put search, filters and view controls together immediately above the content. Use a single visually dominant primary action per task, secondary actions alongside or in an explicitly labelled overflow menu, and destructive actions separated from routine actions. Use semantic theme tokens for surface, border, radius, spacing, typography and emphasis. No artefact palette, competing theme, fixed host shell, decorative gradients or ornamental dashboards.
+Apply the [shared visual language](https://github.com/nuxt-layers/architecture/blob/master/docs/standards/presentation-standard.md#22-shared-visual-language) and [UI presentation record](https://github.com/nuxt-layers/architecture/blob/master/docs/presentation/ui/presentation-record.md). The Configuration reference governs adaptive workspace patterns and Logging governs operational data density. The host owns its application shell, global navigation and Help entry point; Credentials supplies its own reusable rounded workspace, local icon-led navigation with text labels, selected neutral fill and bottom indicator, headings, contextual actions and content. Keep the active authorised issuer or personal context visible beneath the workspace title; show a context selector only when alternatives are genuinely available. Place the screen title and short task explanation before the primary action; put search, filters and view controls together immediately above the content. Use a single visually dominant primary action per task, secondary actions alongside or in an explicitly labelled overflow menu, and destructive actions separated from routine actions. Use semantic theme tokens for surface, border, radius, spacing, typography and emphasis. No artefact palette, competing theme, fixed host shell, decorative gradients or ornamental dashboards.
 
 Use the following relative emphasis: credential title or task heading first; issuer, achievement and subject as permitted second; status, effective dates and next action third; detailed provenance, identifiers, proof and operational metadata through progressive disclosure. Use consistent left alignment, readable line lengths, generous whitespace for personal and public views and compact, legible rows for specialist operations. Passive status pills carry explicit wording, not actions. Use semantic success for a confirmed favourable finding, warning for caution or approaching expiry, error for confirmed adverse findings, neutral for ordinary or unassessed states and informational/attention roles for pending work. An unavailable result must never resemble a successful result; status colour, an icon, an issuer logo or an attractive certificate never proves authority. Pair every meaningful icon with a visible label or accessible name; reserve alerts for genuine conditions. Show no misleading seals, fabricated issuer imagery or unnecessary personal portraits. Optional issuer artwork comes from an authorised source with safe rendering and a typographic fallback.
 
@@ -491,7 +491,7 @@ export type Id = string
 export type Token = string
 export type Instant = string
 export type Revision = number
-export type Ref = Readonly<{ authority: Token; type: Token; id: Id; revision?: Revision }>
+export type Ref = Readonly<{ authority: Token; type: Token; id: Id; revision?: Revision; sourceScope?: {installationId:Id;tenantId:Id;ownerGroupId:Id}; sourceRevision?: string|number }>
 export type AuthorityRef = Ref
 export type OrganisationRef = Ref
 export type SubjectRef = Ref
@@ -773,7 +773,7 @@ export interface CredentialsBindings {
   readonly workflow?: ProviderBinding<import('@nuxt-layers/workflow').WorkflowService<unknown>>
   readonly scheduler?: ProviderBinding<import('@nuxt-layers/scheduler').SchedulerService>
   readonly subscription?: ProviderBinding<{evaluate(c:Context,x:{beneficiary:Ref;feature:Token;quantity:number}):Promise<Qualified<{permitted:boolean;limit?:number}>>}>
-  readonly verification?: ProviderBinding<{check(c:Context,x:{profile:ProfileRef;issuer:OrganisationRef;proof?:string;challenge?:string;purpose:Token}):Promise<Qualified<VerifyResult>>}>
+  readonly verification?: VerificationBinding // native independent finding, not overall credential result
   readonly integrations?: ProviderBinding<{invoke(c:Context,x:{connection:Ref;intent:Ref;operation:Token;requestDigest:string;payload:string}):Promise<Qualified<Receipt>>; reconcile(c:Context,operation:Ref):Promise<Qualified<Receipt>>}>
   readonly messageQueue?: ProviderBinding<{handoff(c:Context,x:{eventId:Id;resource:Ref;revision:Revision;digest:string}):Promise<Qualified<{custody:Ref}>>}>
   readonly logging?: ProviderBinding<{submit(c:Context,x:{code:Token;severity:Token;correlation:Id;phase:Token;durationMs?:number}):Promise<Qualified<{receipt:Ref}>>}>
@@ -793,23 +793,95 @@ export interface CredentialsOptions {
 }
 export interface CredentialsHandle {
   readonly service: CredentialsService
+  readonly contributions: CredentialsContributions
   readiness(): R<Health>
   start(): R<Health>
   stop(): Promise<void>
 }
-export declare function composeCredentials(options:CredentialsOptions): CredentialsHandle
+// Isolated substitute composition only; never a production bypass.
+export declare function composeCredentialsSubstitute(options:CredentialsOptions): CredentialsHandle
 ```
 
-These names and projection ports are Credentials-owned adapter shapes for the documented inputs/results; never claim that a provider exports the projection port. Bind the actual provider once from its public contract; Credentials owns the adaptation, including qualifications and error mapping, and consumers never implement domain logic. Isolated fixtures may directly fulfil these shapes; operational composition must validate actual provider evidence. Optional binding signatures above are owner-side required projections, not new provider APIs. The precise remaining provider composition forms are outstanding as recorded in §9. Start checks migration, mandatory providers and currently selected modes before accepting work; stop rejects new work, checkpoints or reconciles uncertainty, releases leases and does not close a host-supplied shared resource. The scoped pool supplies connections; Credentials owns its SQL, transactions, rollback, schema, atomic uniqueness, revision and outbox under ADR-0002. Use the injected time assurance evidence (infrastructure contract) independently of Clock's current reading; neither unqualified time nor a self-asserted Context may establish authority. The host supplies deployment choices, not credential rules. Core operates without Nuxt; optional presentation contribution accepts the composed handle, registered route placement and theme/UI, with same server enforcement.
+These names and projection ports are Credentials-owned adapter shapes for the documented inputs/results; never claim that a provider exports the projection port. Bind the actual provider once from its public contract; Credentials owns the adaptation, including qualifications and error mapping, and consumers never implement domain logic. Isolated fixtures may directly fulfil these shapes; operational composition must validate actual provider evidence. Optional binding signatures above are owner-side required projections, not new provider APIs. The exact native mappings and current result qualification are specified in §§8.1a and 9. Start checks migration, mandatory providers and currently selected modes before accepting work; stop rejects new work, checkpoints or reconciles uncertainty, releases leases and does not close a host-supplied shared resource. The scoped pool supplies connections; Credentials owns its SQL, transactions, rollback, schema, atomic uniqueness, revision and outbox under ADR-0002. Use the injected time assurance evidence (infrastructure contract) independently of Clock's current reading; neither unqualified time nor a self-asserted Context may establish authority. The host supplies deployment choices, not credential rules. Core operates without Nuxt; optional presentation contribution accepts the composed handle, registered route placement and theme/UI, with same server enforcement.
+
+### 8.1a Native provider binding and adaptation
+
+For operational composition the host passes selected **provider-owned services**, not custom Credentials decision adapters. The existing projection types in §8.1 are the Credentials-side internal boundary and an isolated substitute surface; a Credentials-owned adapter maps each native operation to that surface. The host binds only actual approved compatible service handles and deployment selection. Type-only import names below are from the provider public contract, not private code; named provider entry points and exact call/result semantics below control the binding. No mandatory reverse dependency from source providers. For an approved additional claim authority, the source must first publish an equivalent explicit scoped decision facet under its own contract; arbitrary host callback cannot grant award authority.
+
+```ts
+export type ScopedIAMBinding<E> = ProviderBinding<import('@nuxt-layers/iam-integration').ScopedIAM<E>>
+export type QualificationBinding = ProviderBinding<import('@nuxt-layers/qualification').QualificationAwardV1.Service>
+export type AssessmentBinding = ProviderBinding<import('@nuxt-layers/assessment').AssessmentCredentialsV1.Service>
+export type TrainingBinding = ProviderBinding<import('@nuxt-layers/training').TrainingCompletionV1.Service>
+export type VerificationBinding = ProviderBinding<import('@nuxt-layers/verification').VerificationCredentialsV1.Service>
+export type IntegrationsBinding = ProviderBinding<Pick<import('@nuxt-layers/integrations/contracts').IntegrationsService,
+  'getOperationCapabilities'|'submitProviderOperation'|'getAttempt'|'getReceipt'|'reconcileAttempt'>>
+export type ProviderResourceIdentity = {owner:string;type:string;id:string;
+  scope:{installationId:string;tenantId:string;ownerGroupId:string};revision?:string|number}
+export type SourceBinding =
+  | {owner:'qualification';service:QualificationBinding}
+  | {owner:'assessment';service:AssessmentBinding}
+  | {owner:'training';service:TrainingBinding}
+  | {owner:string;service:ProviderBinding<CredentialsSource>} // only explicitly approved facet, never arbitrary runtime caller
+export interface NativeDecisionBindings<E> {
+  iam:ScopedIAMBinding<E>
+  sources:readonly SourceBinding[]
+  verification?:VerificationBinding
+  integrations?:IntegrationsBinding
+}
+export type CredentialsProviderSelections<E> = NativeDecisionBindings<E> & {
+  configuration:ProviderBinding<Pick<typeof import('@nuxt-layers/configuration'),
+     'resolveScopeEffective'|'resolveQualifiedScopeSnapshot'|'getConfigurationResources'>>
+  policy:ProviderBinding<import('@nuxt-layers/policy').PolicyService<E>>
+  privacy:ProviderBinding<import('@nuxt-layers/privacy').PrivacyService<E>>
+  legalCompliance:ProviderBinding<ReturnType<typeof import('@nuxt-layers/legal-compliance').createLegalCompliance<E>>>
+  audit:ProviderBinding<ReturnType<typeof import('@nuxt-layers/audit').createAudit<E>>>
+  workflow?:ProviderBinding<import('@nuxt-layers/workflow').WorkflowService<E>>
+  scheduler?:ProviderBinding<import('@nuxt-layers/scheduler').SchedulerService>
+  subscription?:ProviderBinding<import('@nuxt-layers/subscription').SubscriptionHandle['service']>
+  notifications?:ProviderBinding<Awaited<ReturnType<typeof import('@nuxt-layers/notifications').composeNotifications<E>>>>
+  localisation?:ProviderBinding<Awaited<ReturnType<typeof import('@nuxt-layers/localisation').createLocalisation>>>
+  export?:ProviderBinding<Pick<typeof import('@nuxt-layers/export'),'discoverFormats'|'renderDocument'|'discoverFiles'|'generateFile'>>
+  publisher?:ProviderBinding<Pick<typeof import('@nuxt-layers/publisher'),'getCurrentPublishedDocument'|'getPublishedDocument'|'revalidatePublisherVisibility'>>
+  clock:ProviderBinding<import('@nuxt-layers/clock/core').ClockInstance>
+  uuid:CredentialsBindings['uuid']
+  cryptographic:CredentialsBindings['cryptographic']
+  errorNormalisation:CredentialsBindings['errorNormalisation']
+  logging?:ProviderBinding<import('@nuxt-layers/logging').LoggingService>
+  messageQueue?:ProviderBinding<import('@nuxt-layers/message-queue/server').MqService<E>>
+  storage?:ProviderBinding<import('@nuxt-layers/storage/contracts').StorageService>
+  caching?:ProviderBinding<import('@nuxt-layers/caching/contracts').CacheHandle<string>>
+  observability?:ProviderBinding<import('@nuxt-layers/observability/contracts').Observability>
+}
+export interface NativeCredentialsOptions<E> {
+  contractVersion:1; persistence:CredentialsPersistence; providers:CredentialsProviderSelections<E>
+  qualifyTime(c:Context):Promise<Qualified<{at:Instant;observation:Ref}>>
+  issuerAuthority:SourceAuthorityPort // scoped approved source authority, not host business rules
+  enabledModes:CredentialsOptions['enabledModes'];settingsScope:Partial<Scope>
+}
+export declare function composeCredentials<E>(options:NativeCredentialsOptions<E>):CredentialsHandle
+```
+
+For Clock, UUID Generator, Cryptographic, Error Normalisation, Logging, Message Queue, Storage, Caching and Observability use the exact native operation handles in §9 and their public declared types; no fabricated provider export or application-specific mapping. For operational composition expose `composeCredentials` accepting the selected providers; Credentials constructs the projected bindings internally. The optional source provider adapter is registered only when its approved provider root contract specifies the equivalent authoritative shape and owner/scope/revision. An isolated mock may implement the projected binding directly, outside accepted operational installations.
+
+**Reference and outcome adapter rules.** A provider reference with actual source owner/type/ID, scope and source revision is carried without losing any of those values. The Credentials Ref authority means source owner, with exact source scope retained by the bound lookup context and source observation; never derive tenant or issuer from a token or assign a caller-selected group. A native opaque revision is retained verbatim in provider evidence and associated owner-local sequential observation revision, never coerced to a number or sorted lexically. Numeric SourceClaim.revision is source numeric revision for the three published local facets. A different revision cannot be treated as current unless authoritative ordering resolves it. Every source query takes trusted invocation and exact resource purpose, source ref, subject, issuer and current requested revision; preserve actual observed/effective times, validity and evidence. Current complete positive output is the only usable positive; partial or stale maps source-stale, concealed/denied maps access-denied/concealed without existence leak, unavailable/unknown maps provider-unavailable or operation-uncertain as appropriate. Reliable negative is not a technical failure: map suspended/withdrawn/overturned/disputed/unknown state only when supported; otherwise hold. Source correction never modifies issuer-owned proof. Where provider operation is pending/uncertain, persist its stable operation/attempt ref and reconcile before effect or retry.
+
+**Qualification:** `getAward` current complete award and scope qualify only final active, confirmed award/correct/reinstate. Credential ref is new; SourceClaim.ref points to award, observation.evidence to decision, claimType to approved local mapping, decisionAuthority to actual mandate/issuer. Fields from scheme revision, permitted title/classification/grade/framework only; no invented expiry. **Assessment:** `getResultForCredential` current final released admissible exact result/approved outcome; map current result and instrument revision, evidence, effective time and issuer, never infer qualification or completion. **Training:** `getCompletionDecision` current final completed, no pending/unknown review; map programme/criteria/source revisions and permitted title/outcomes; corrected requires confirmed successor. No raw dossier. All three reject exact reference/subject/issuer mismatch, historical-only reads, insufficient field/authority or stale observation. For other states preserve original authoritative observation and hold or restrict under §2.
+
+**Issuer trust:** call EvaluateIssuerTrust with exact issuer/source/mandate/intendedUse/audience/jurisdiction/profile/evidence and maxAge; on pending GetEvaluation. VerifyClaim with independently qualified evidence, exact claim/subject/purpose/audience/profile/maxAge, and CheckAttestationStatus when relying on attestation. Confirm only sufficient issuer trust and current complete verified relevant status with no blocking caveat; map to an independent Observation, not Credentials VerifyResult. Native verification still computes own proof, source, key, holder, status, restriction and overall result. External source authority must supply qualified proof of mandate, independent from IAM role.
+
+**Remote adapter:** register profile operation schemas through the Integrations operation declaration; exact enabled connection, mapping rev, operation version, source scope and authority. Accepted/pending preserves attempt; getAttempt/getReceipt/reconcileAttempt before further effect. Validated evidence delivery binds exact original intent, remote revision, sourceTime, observedAt, freshnessUntil, correlation and authority; verify required independent source read before effect. Acknowledge durable accepted/rejected/conflict with stable evidence ID only after owner processing, not on receipt arrival. No raw callback, arbitrary connector SDK, generic signing endpoint or provider secrets. Selected mapping's validated payload is bounded and profile-scoped; if not registered/eligible, selected feature is unavailable. Reject unknown schemas or changed scope and preserve previous committed state.
 
 ### 8.2 Native presentation boundary
 
-Target named component exports of the optional Nuxt contribution: `CredentialsWallet`, `CredentialSummary`, `CredentialDetail`, `CredentialVerification`, `CredentialIssueForm`, `CredentialIssueReview`, `CredentialsIssuer`, `CredentialSharing`, `CredentialsGovernance`, `CredentialsOperations`, `CredentialsSettings`, `CredentialsReport`, `CredentialsRights`. Each uses controlled selection and authorised projected data or the appropriate owner operation binding, locale and effective theme; no secrets or raw provider data on client. Default routes, exact operations and permission parity are in §6. Proposed common props/events:
+Target named component exports of the optional Nuxt contribution: `CredentialsWallet`, `CredentialSummary`, `CredentialDetail`, `CredentialVerification`, `CredentialIssueForm`, `CredentialIssueReview`, `CredentialsIssuer`, `CredentialSharing`, `CredentialsGovernance`, `CredentialsOperations`, `CredentialsSettings`, `CredentialsReport`, `CredentialsRights`. Each uses controlled selection and authorised projected data or the appropriate owner operation binding, locale and effective theme; no secrets or raw provider data on client. Default routes, exact operations and permission parity are in §6. Target common props/events:
 
 ```ts
 export type Selection = {id?:Id;scope?:Partial<Scope>}
-export type PresentationProps<T> = {model?:T;selection:Selection;locale:string;theme:object;
-  loading:boolean;error?:SafeError}
+export type ClientOperations = { [K in keyof CredentialsService]: CredentialsService[K] extends (c:Context,...args:infer A)=>infer R ? (...args:A)=>R : never }
+export type PresentationProps<T, O extends keyof ClientOperations> = {model?:T;selection:Selection;locale:string;
+  operations:Pick<ClientOperations,O>; loading:boolean;error?:SafeError}
+// Theme tokens come exclusively from the unchanged effective theme context; no caller-provided arbitrary styles.
 export type PresentationEvents = {
   'update:selection': [selection:Selection]
   navigate: [to:{route:Token;ref?:Ref}]
@@ -820,51 +892,101 @@ export type PresentationEvents = {
 
 No slots permit bypassing domain actions or visibility. Components expose default owned layout; generic host placement must not replace confirmation, permission, receipts or qualification. Props use CredentialView/Page, VerifyResult, IssueIntent/Receipt, Mandate/Profile, Incident/Health, EffectiveSettings, ReportSource, Disposition or Share projections as appropriate to §6. UI interaction is not permission evidence. A selected profile's external wire definition is its adopted standard edition, not an alternative native surface.
 
-### 8.3 Event, mock and verification contract
+
+Every named component has the following precise controlled model and restricted operation binding (generic PresentationProps<Model, union of operations>). No server Context crosses to client; adapter resolves it for every request, including direct API, and applies the permissions in §§3–4. Model may be absent during loading/concealment, never replaced by stale claim. Only listed action intents and receipt events are emitted. No custom slots in compatibility 1; placement occurs through host route/workspace composition.
+
+| Component | Model | Bound operations |
+|---|---|---|
+| CredentialsWallet | Page<CredentialView> | listCredentials, getCredential |
+| CredentialSummary | CredentialView | getCredential |
+| CredentialDetail | CredentialView | getCredential, credentialHistory, suspendCredential, resumeCredential, revokeCredential, replaceCredential, renewCredential, presentCredential, listDeliveries, requestDelivery |
+| CredentialVerification | VerifyResult | verifyCredential, getStatusPublication |
+| CredentialIssueForm | IssueIntent | listMandates, listClaimTypes, listProfiles, requestIssue |
+| CredentialIssueReview | Receipt | getOperation, cancelOperation, retryOperation |
+| CredentialsIssuer | Page<CredentialView> | listCredentials, listIssues, listMandates, listProfiles, listClaimTypes, reportSource, requestBulkIssue |
+| CredentialSharing | Page<Share> | listShares, createShare, revokeShare |
+| CredentialsGovernance | {mandates:Page<Mandate>;profiles:Page<Profile>;claimTypes:Page<ClaimType>} | listMandates, getMandate, registerMandate, changeMandate, listProfiles, defineProfile, setProfileState, listClaimTypes, defineClaimType, setClaimTypeState |
+| CredentialsOperations | {health:Health;incidents:Page<Incident>} | health, listIncidents, openIncident, resolveIncident, requestReconciliation, getOperation, retryOperation, cancelOperation |
+| CredentialsSettings | EffectiveSettings | getEffectiveSettings, requestSettingChange |
+| CredentialsReport | ReportSource | reportSource, exportCredentials, getOperation |
+| CredentialsRights | Disposition | applyDisposition, getDisposition |
+
+The optional layer contributes the routes in §6 and maps host locale and Theme Manager's public effectiveTheme context onto shared UI tokens; no independent theme registration, switching, persistence or private server provider. Disabled when Theme Manager's public integration has not been accepted, even though independent layout/components and their stubs can be built using the published presentation surface.
+
+### 8.3 Source contributions (server only)
+
+```ts
+export type CredentialEventType = 'issued'|'issue-held'|'issue-refused'|'issue-cancelled'|'corrected'|'replaced'|
+ 'suspended'|'resumed'|'revoked'|'expired'|'source-status-reconciled'|'mandate-changed'|'profile-changed'|
+ 'proof-compromised'|'status-published'|'share-revoked'|'delivery-status-changed'|'disposition-completed'
+export type CredentialEvent = {eventId:Id;source:'credentials';type:`credentials.${CredentialEventType}`;version:1;
+ scope:Scope;resource:Ref;revision:Revision;effectiveAt:Instant;recordedAt:Instant;correlation:Id;causation?:Id;
+ classification:Token;previous?:Token;state?:Token;reason?:Token;profile?:Ref;mandate?:Ref;sourceDecision?:Ref;outcome?:Token}
+export interface CredentialsContributions {
+  reportSource?: import('@nuxt-layers/reporting/contracts').ReportSource
+  searchSource?: import('@nuxt-layers/search/contracts').SearchSourceProvider
+  remoteEvidence?: import('@nuxt-layers/integrations/contracts').EvidenceDeliveryV1.Destination
+}
+```
+
+These are optional outgoing type-only contributions registered at host composition; no dependency on Reporting/Search runtime or consumer implementation. In native reportSource the credential counts/period/status and permitted grouping come from the same owner snapshot. For Reporting's ReportSource declare projectionId `credentials.report`, sourceId credentials, contractVersion 1, positive schemaRevision, retrieval aggregates, no detailFields, support corrections and withdrawals. Declare allowed fields issuer/claim-type/profile/status and effective/issue-period (scope from trusted context, never a filter that widens authority), and measures distinct issued/current status/expiries due/revocations/replacements/held/stale/incident/evidence-backlog count, issue/delivery duration (milliseconds, source-qualified denominator). No person-level fields. Use count/distinct or applicable duration sum/average with explicit grain, eligible/known/missing and denominator; person-related dimensions suppressed under effective Privacy policy, no misleading zero. SourceContext caller/scope/purpose mapped to actual credentials.report.read and qualified disclosure. readSnapshot pins one authorised generation with snapshotId, watermark, cutoff/observedAt, schema revision, asOf and coverage; readBatch binds cursor to same generation/scope, rejects changed scope/expiry or withdrawal; verifyCurrent returns changed/restricted/withdrawn/unknown rather than current on changed revision or unavailable authority. Return groups with exact decimal strings as Reporting's SourceGroup, declared eligible/known/missing and safe omissions. No drill-down. Owner events deliver sourceChanged or trigger re-read; release rechecks current status. Missing source generation is partial/unknown, never an empty completed report.
+
+Search's SearchSourceProvider compatibility 1 is a protected source only. describe uses source owner credentials, collection 'credentials', version 1, snapshot-and-replay, permitted non-sensitive issuer/claim-type/profile/status/title tokens only when policy permits, no person identifiers, raw claims/evidence/proofs, confidential text, URLs with tokens or public directory. snapshot returns bounded exact scope, snapshotId/watermark, canonical opaque resource key/revision, qualification/visibility, rights, provenance and expiry; no inclusion unless authenticated current scope/filter approved. changes emits scoped upsert/withdraw notices without protected payload; current re-reads actual owner projection, compareRevisions uses numeric owner revision ordering only. disclose checks each requested resource/section/revision and field against live IAM/Privacy/purpose, returns allow with least fields and validity or deny/unavailable without existence leakage. Protected scope or withdrawal invalidates copied projection; optional Search outage does not block native scoped list. No reporting or search operation may read Credentials storage directly.
+
+### 8.4 Portable profile and protocol bindings
+
+The registry, signed and optional external exchange modes are distinct. The native version 1 JSON representation uses the CredentialView and ExchangeResult above with explicit owner/source ref, date, qualification and disclosure: no unverifiable bare certificate. For the initial signed profile, use W3C VC Data Model 2.0: @context starts with the adopted model context; type includes VerifiableCredential and exactly the approved profile type, issuer is the qualified issuer's canonical identifier, credentialSubject is the authorised subject binding and only approved claim fields, validFrom/validUntil preserve source/mandate constraints without fabricated expiry, credentialStatus is the selected published status mechanism with correct type, purpose, list reference and index. Profile revision pins exact claim/schema/context, issuer key authorization, media type, securing mechanism and status representation. Reject unrecognised terms that change meaning, mutable/unapproved contexts, unrecognised critical headers, key or algorithm substitution. Use the exact selected VC JOSE/COSE securing profile and Cryptographic allow-list; no unsigned fallback for signed mode, no generic JWT inferencing. Canonical signed bytes and digests are retained through the immutable issuance transaction; verification checks exact signed bytes, issuer trust, subject/audience binding, source and current qualified status independently. Bitstring Status List 1.0 uses the approved status-list credential context/type, per-purpose unique stable index, versioned signed publication, monotonic revision and freshness; distinguish suspension and revocation, never reuse an index. Only signed publication artifact leaves the public endpoint when authorised; no holder data or arbitrary names. Offline proves integrity only, not current validity without qualified fresh policy/source/list proof.
+
+Wallet profiles are conditional: enable only with exact published metadata and conformance proof for the adopted OpenID4VCI 1.0 Final/OpenID4VP 1.0 Final versions and the registered host authorisation-server binding. The host supplies authorisation server's established provider; Credentials owns credential issuance and verification decisions, not tokens/session identity. Handler contribution maps issuer metadata/credential offer to approved profile/intended source scope, credential and deferred credential requests to requestIssue/getOperation/presentCredential, presentation challenge and response to verifyCredential, and notification to delivery evidence. Follow required standard endpoint metadata, content types, proof/challenge/nonce, audience, holder/key, redirect and replay rules from the selected edition; exact enabled algorithm/key, client and holder proof must be qualified. The authorisation server owns authorisation/token endpoints, never Credentials. Pending issuance returns protocol-compliant pending/deferred reference backed by owner receipt, not a credential. Unknown effect reconciles by same transaction/intent; error maps safe provider-specific standard code without disclosure. Bind all protocol requests to same server checks, source decision, evidence, mandate, scope and current profile; no protocol bypass. Unknown version or unconfigured mapping refuses admission.
+
+Sector profiles are opt-in versioned mappings: Open Badges 3.0 maps authorised single achievement, CLR 2.0 maps individually qualified achievements, European Digital Credentials for Learning or eIDAS/EUDI only for selected applicable approved scheme/authority. Each mapping revision is immutable, declares source-field correspondence, exact external schema/edition, required proofs/status/binding/freshness, issuer scope/risk/jurisdiction and required eligibility/conformity evidence; unsupported/unapproved profile remains unavailable and does not block core. Rendered document may describe credential/qualification with explicit source provenance, status-as-of and limitations but is not signed status proof. No unapproved external legal claim or assumed certification. Fixtures use each enabled version's published conformance vectors and negative malformed/tampered/wrong audience/stale cases; real interoperability and qualified scheme applicability remain G3/G4 evidence, not documentation acceptance.
+
+
+### 8.5 Event, mock and verification contract
 
 Source-owned version 1 event envelope includes stable event ID, source 'credentials', type as enumerated in §3.4, scope, resource ref, revision, effectiveAt, recordedAt, correlation, optional causation, classification and limited outcome/previous/new state/reason/profile/mandate/source revisions. No raw claim, proof, token or personally identifying payload. Subscribe via authorised selected MQ or direct bound relay; deduplication, replay, gaps, checkpoint and withdrawal are defined in §3.4. Query snapshots carry qualified freshness and completeness. No public arbitrary event injection.
 
 A conforming substitute uses isolated fixture scopes, explicit deterministic clock, current IAM permission/assurance fixtures, source/mandate/profile and policy decisions, revision conflict, atomic intent uniqueness, sharing consumption, qualified status and lifecycle, and injectable provider/commit/custody failure. Preserve stable ID and receipt for same intent, refuse conflicting keys, stale revisions and revoked replay; do not give favourable verification on stale or unavailable inputs. Simulate pre/post-commit timeouts separately and keep release unavailable until actual commitment. Distinguish provider receipt from actual outcome. It must support all selected operations and negative states using the same type and HTTP contracts and no production security bypass. Apply the observable acceptance matrix in §7; real transaction isolation, interoperability, cryptographic security, performance, UI and integrated acceptance are later evidence, not established by doubles.
 
-## 9. Provider reconciliation and limitations
+## 9. Provider reconciliation and compatibility
 
-Use the provider's published root contract only, not its private code. Compatibility versions are target interface versions, not supported package releases; do not assume that a versioned target is accepted. Where a required facet is not published or the exact binding remains unresolved, substitute only in isolated development. No production fallback. The following records the reviewed provider surfaces and outstanding binding work; §5 supplies the required input/result and failure semantics independently of provider implementation.
+Use only the public root contracts and the exact current target facets. Versions identify contract compatibility, not implementation, release or operational acceptance. Supporting provider facets are proposed in the pull requests below and must be accepted before target operational binding. No provider private API, fallback implementation or backward incompatible change.
 
-| Provider | Target compatibility | Binding evidence / outstanding reconciliation |
+| Provider | Compatibility | Exact native binding and result rule |
 |---|---|---|
-| iam-integration | Unpublished or incomplete facet | resolveCaller, decide: master still labels target suite not implemented and legacy composition unreconciled; confirm selected target revision and exact caller/access facet. |
-| clock | 1 | now, temporal validation/arithmetic and qualified server assurance; unqualified now alone is insufficient. |
-| uuid-generator | 1 | generateUuid; preserve the existing facet in full. |
-| cryptographic | 1 | discoverProfiles, generateDigest, encrypt, decrypt, sign, verify; exact eligible profile and scoped key binding, no raw key. |
-| error-normalisation | 1 | normaliseError(NormaliseRequest); use canonical Catalogue and outcome context. |
-| configuration | 2 | Version 2 declaration, effective resolution and change receipt; verify exact registration adapter from provider. |
-| privacy | 1 | Disclosure decision and resolveRetention; qualified constraints and actual outcome receipt. |
-| legal-compliance | 1 | getQualifiedConstraints and hold instruction facets; require current qualified scope. |
-| audit | 1 | Registered source definitions and durable evidence intake/custody; not a logging receipt. |
-| logging | 1 | submit/submitDurable and source producer registration; only diagnostic facet. |
-| qualification | Unpublished or incomplete facet | No published root contract retrieved; approved award-decision design is authoritative, exact provider facet pending. |
-| assessment | 1 | getResult and result history; use final authorised result only; confirm evidence/decision mapping. |
-| training | Unpublished or incomplete facet | No published root contract retrieved; approved completion-decision design is authoritative, exact provider facet pending. |
-| verification | Unpublished or incomplete facet | Published UUID dependency facet does not establish issuer-trust; qualified-finding facet must be reconciled for Credentials. |
-| integrations | Unpublished or incomplete facet | Booking-facing target facet only; confirm remote authority/signer/profile-specific connection, operation and callback mapping. |
-| workflow | 1 | getOutcome with exact CaseBinding, verified intent and all required conditions; no procedure execution in Credentials. |
-| subscription | 1 | evaluateEntitlement for exact beneficiary, key, quantity, revision, freshness; deny/indeterminate do not grant access. |
-| scheduler | 1 | registerSchedule and selected owner handler/occurrence dispatch; same task occurrence and revision. |
-| message-queue | 1 | handoff with claim and source authority; independent custody not recipient effect; coordinated target pending acceptance. |
-| export | 1 | render-document compatibility or eligible generateFile only; confirm exact selected format and bytes contract. |
-| publisher | 2 | publication-query, qualified revision and scope only; no private template access. |
-| storage | 2 | file-placement, file-delivery and file-deletion; custody and disposal evidence, no direct object store. |
-| notifications | 1 | submitNotice with scoped instruction and custody receipt; never delivered by inference. |
-| caching | 1 | Read/write/invalidate revisioned namespace; cache cannot confer authority. |
-| observability | 1 | signal-intake, bounded sanitised telemetry only. |
-| localisation | 1 | requestTranslation; use approved descriptive translations only; do not translate signed claims. |
-| theme-manager | Unpublished or incomplete facet | Read-only reference to effective theme; no changes requested; activation requires compatible owner contract. |
-| ui | 1 | component-library and accessible controls, no domain authorisation. |
-| policy | 1 | registerDefinitions, resolvePolicy, evaluatePolicy, qualifyEvaluation; exact OperationBinding, current validity, ordered requiredProcedures; enforce at domain boundary. |
+| iam-integration | 1 | ScopedIAM<E>.resolveScopedCaller/decideScoped (authorisation CallerAssertion, DecisionInput, Decision). Resolve trusted invocation, actual resource scope/revision and action; exact permission obligations, validUntil and source revisions must be satisfied before allow; never project step-up, null, missing or unavailable to allow. |
+| clock | 1 | ClockInstance.now, validation and add/compare; bind independently qualified UTC assurance according to infrastructure UTC-01; reading alone never establishes trusted time. |
+| uuid-generator | 1 | generateUuid(7 or 4); preserve existing facet §10 and fail closed on invalid output. |
+| cryptographic | 1 | discoverProfiles, validateProfile, generateDigest, encrypt/decrypt, sign/verify with exact context/profile/key handle and bounded input. Accept status success only after cryptographic result qualifies; unknown key/provider, unsupported suite and failed proof stay separate. |
+| error-normalisation | 1 | normaliseError(NormaliseRequest) using owner Catalogue and actual certainty; no inferred rollback. |
+| configuration | 2 | resolveScopeEffective or resolveQualifiedScopeSnapshot for installation/tenant; getConfigurationResources().resolveEffective and requestChange for actual registered group/resource, register owner declaration via Configuration public composition. Exact keys, complete revision, validity and bounds; no partial default. Map applied/accepted/pending/conflicted/unknown separately. |
+| privacy | 1 | PrivacyService.resolveDisclosure, resolveRetention; match activity/subject/purpose/fields/action; enforce every restriction and hold, retain verified source receipt; no inferred consent. |
+| legal-compliance | 1 | getQualifiedConstraints; hold instructions through public qualified hold facet; use qualified applicability, scope, revision and validity; deny/unknown/hold prevents irreversible disposal. |
+| audit | 1 | Audit.submit and reconcileReceipt (sourceEventId + assertionFingerprint), exact registered definition, authorised event and source-owned durable intent/outcome; only qualified custody acknowledges, uncertain lookup before repeat. |
+| logging | 1 | LoggingService.submit/submitDurable, source declaration and safe event; map accepted/pending/filtered/rejected/uncertain as diagnostics, never Audit custody. |
+| qualification | 1 | QualificationAwardV1.Service.getAward: source-owned award and immutable decision, active final + current complete source evidence; map exact subject/issuer/mandate/scheme/reference/revision and effective interval. Pending supporting PR. |
+| assessment | 1 | AssessmentCredentialsV1.Service.getResultForCredential: current final released admissible exact outcome; result/instrument/issuer/subject/actual scope and freshness confirmed. No award/completion inference. Pending supporting PR. |
+| training | 1 | TrainingCompletionV1.Service.getCompletionDecision; completed final current and no pending/unknown review, exact programme/criteria/source revisions and scope. Corrected requires positively confirmed successor; no accredited qualification inference. Pending supporting PR. |
+| verification | 1 | VerificationCredentialsV1.Service.EvaluateIssuerTrust, VerifyClaim, GetEvaluation, CheckAttestationStatus. Independent sufficient/current qualified evidence only, never Credentials overall status. Pending supporting PR. |
+| integrations | 1 | IntegrationsService.getOperationCapabilities, submitProviderOperation, getAttempt/getReceipt/reconcileAttempt; EvidenceDeliveryV1.Destination.deliverEvidence and service.acknowledgeEvidence. Bind scoped connection/operation/version/schema/mapping/authority, exact target digest and key; authenticated callback is evidence, not authority or positive decision. |
+| workflow | 1 | getOutcome, exact CaseBinding and completed procedure evidence; enforce each current applicable required procedure; no Credentials procedure execution. |
+| subscription | 1 | evaluateEntitlement with exact beneficiary/key/quantity and confirmed source revision, current feature eligibility; indeterminate/absence deny selected entitlement, never grants access. |
+| scheduler | 1 | registerSchedule and declared owner handler/occurrence dispatch, stable occurrence ID/revision; scheduler callback runs same bounded owner task and cannot bypass checks. |
+| message-queue | 1 | MqService.handoff with claim/source port; exact immutable event identity/digest and custody/reconciliation. Callback is not downstream effect; replay/gaps and dedup under §3.4. |
+| export | 1 | discoverFormats/renderDocument or discoverFiles/generateFile using selected exact supported format, typed structured/dataset/render input. Inspect completed/degraded result, media type, bytes/stream digest/size and warning restrictions; failure retains original credential and never changes source claim. |
+| publisher | 2 | getCurrentPublishedDocument/getPublishedDocument + revalidatePublisherVisibility with exact site, owner group/type, document ID, version, locale, viewer/purpose. Current authorised exact revision only; no private template or draft access, no stale render. |
+| storage | 2 | StorageService.put (typed UploadFacts, command/body), get/head or signDownload with Eligibility, restrict/remove and disposalStatus/operationStatus. Only committed file facts with matching digest/size; grant not delivery, removal not proven until disposition result. |
+| notifications | 1 | submitNotice + getNotice, scoped instruction, recipient ref, intent/correlation and delivery evidence; accepted custody not delivery, preserve pending/unknown. |
+| caching | 1 | CacheHandle.lookup/store/invalidate with revisioned namespace key and FillFacts/expiry; no positive verification cache or access authority. Bypass on stale/unknown/cache failure. |
+| observability | 1 | submitTelemetry/submitSourceHealth with bounded source identity, aggregate safe labels and receipt; no proof, subject IDs or outcome reversal. |
+| localisation | 1 | resolveTranslation, requestTranslation and getJob; source revision/target locale/purpose, select only approved current display rendering. No signed claim translation or mutation; pending/failed/unknown remains original. |
+| theme-manager | No accepted compatibility version | No changes. Optional GUI consumes its public useThemeRuntime().effectiveTheme and semantic tokens only; no private utilities, local theme authority or fallback host workaround. Actual mode activation remains blocked by owner integration acceptance. |
+| ui | 1 | Shared published accessible components/context; semantic tokens and locale, native controls and keyboard parity; never establishes domain permission. |
+| policy | 1 | PolicyService.registerDefinitions, resolvePolicy, evaluatePolicy, qualifyEvaluation. Exact OperationBinding and canonical proposal digest, current result and all required procedures. No local engine. Architecture PR #247 reconciles discovery. |
 
-Policy: register immutable owner definitions through `registerDefinitions`; resolve and evaluate current applicable policy using `resolvePolicy`, `evaluatePolicy`, then `qualifyEvaluation` with the exact OperationBinding and canonical proposal digest, actual scope, facts and prior evaluation. A resolved outcome is usable only where current and complete; map declared owner outcome IDs to allow/deny/hold/require-procedure; enforce every ordered requiredProcedure and validate independently obtained Workflow completion. Confirmed no applicable policy is valid only in the declared permissible absence treatment. Unavailable, partial, stale, conflicted or mismatched outcomes block the affected action. Do not implement a local rule engine or fabricate policy evidence. Credentials' discovery declaration includes Policy's registered definition intake and evaluation; the corresponding narrow architecture inventory correction is proposed in [architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247).
+Authoritative coordinated proposals: [Architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247); [qualification provider facet](https://github.com/nuxt-layers/qualification/pull/1); [training provider facet](https://github.com/nuxt-layers/training/pull/1); [assessment provider facet](https://github.com/nuxt-layers/assessment/pull/3); [verification provider facet](https://github.com/nuxt-layers/verification/pull/3). The accepted master revisions of providers already publishing the necessary contract are used without editing them. The support facets are intentionally limited to the Credentials-facing operations, not declarations that their entire artefact contracts or implementations are complete.
 
-The precise provider-specific composition types for IAM, actual optional provider mappings, report/search resource contribution, protocol handlers and selected portability mappings are not yet fully reconciled. Qualification and Training lack a published applicable provider contract; Verification and Integrations publish partial facets. Some published facets need an explicit Credentials-facing mapping of types and error semantics (see table). Independent implementation of the boundary is possible from the normative behaviour and target signatures; full end-to-end acceptance and independent production integration remain blocked until these reconciliations are complete. §8 supplies the proposed owner-side shapes, not authority to modify providers or claim compatibility. No backwards incompatible provider change is requested.
+All mandatory provider interfaces have target semantics and selected-mode admission rules. Operational readiness requires accepted matching versions and qualifying real evidence; pending provider or theme integration is never represented as accepted. Theme Manager is excluded from change scope; presentation is optional and must remain inactive on a real host until its actual public composition is accepted. Its display-only integration can be mocked independently with opaque semantic theme context, never a local theme provider. §7 G2–G4 implementation acceptance, provider interoperability and selected deployment/profile approval remain future evidence; this documentation does not certify them.
 
 ## 10. Preserved UUID Generator dependency facet
 

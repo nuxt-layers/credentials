@@ -37,8 +37,7 @@
   "requires": [
     {
       "capability": "IAMIntegration",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "^1",
       "optional": false,
       "interfaces": [
         "caller-resolution",
@@ -154,8 +153,7 @@
     },
     {
       "capability": "Qualification",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "^1",
       "optional": true,
       "interfaces": [
         "award-decision"
@@ -173,8 +171,7 @@
     },
     {
       "capability": "Training",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "^1",
       "optional": true,
       "interfaces": [
         "completion-decision"
@@ -183,8 +180,7 @@
     },
     {
       "capability": "Verification",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "^1",
       "optional": true,
       "interfaces": [
         "issuer-trust",
@@ -193,9 +189,8 @@
       "purpose": "Independent qualified issuer trust findings. Independent presented-proof assessment."
     },
     {
-      "capability": "Integrations",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "capability": "IntegrationsService",
+      "contractVersion": "^1",
       "optional": true,
       "interfaces": [
         "connection-management",

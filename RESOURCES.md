@@ -16,7 +16,7 @@ Apply normative sources within their approved scope. External profile and regula
 | [Toolchain catalogue](https://github.com/nuxt-layers-test/development-tools/blob/master/toolchain-catalogue.json) | Version authority |
 | [Infrastructure contract](https://github.com/nuxt-layers/infrastructure/blob/master/CONTRACT.md) | Normative selected environment |
 | [Infrastructure catalogue](https://github.com/nuxt-layers/infrastructure/blob/master/infrastructure.json) | Normative selected environment |
-| [iam-integration contract](https://github.com/nuxt-layers/iam-integration/blob/master/CONTRACT.md) | Unpublished or incomplete required facet; see contract reconciliation |
+| [iam-integration contract](https://github.com/nuxt-layers/iam-integration/blob/master/CONTRACT.md) | Published target compatibility 1; implementation acceptance conditional |
 | [clock contract](https://github.com/nuxt-layers/clock/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [uuid-generator contract](https://github.com/nuxt-layers/uuid-generator/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [cryptographic contract](https://github.com/nuxt-layers/cryptographic/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
@@ -26,11 +26,11 @@ Apply normative sources within their approved scope. External profile and regula
 | [legal-compliance contract](https://github.com/nuxt-layers/legal-compliance/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [audit contract](https://github.com/nuxt-layers/audit/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [logging contract](https://github.com/nuxt-layers/logging/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
-| [qualification contract](https://github.com/nuxt-layers/qualification/blob/master/CONTRACT.md) | Unpublished or incomplete required facet; see contract reconciliation |
-| [assessment contract](https://github.com/nuxt-layers/assessment/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
-| [training contract](https://github.com/nuxt-layers/training/blob/master/CONTRACT.md) | Unpublished or incomplete required facet; see contract reconciliation |
-| [verification contract](https://github.com/nuxt-layers/verification/blob/master/CONTRACT.md) | Unpublished or incomplete required facet; see contract reconciliation |
-| [integrations contract](https://github.com/nuxt-layers/integrations/blob/master/CONTRACT.md) | Unpublished or incomplete required facet; see contract reconciliation |
+| [qualification contract reconciliation](https://github.com/nuxt-layers/qualification/pull/1) | Coordinated Credentials-facing target facet; acceptance pending |
+| [assessment contract reconciliation](https://github.com/nuxt-layers/assessment/pull/3) | Coordinated Credentials-facing target facet; acceptance pending |
+| [training contract reconciliation](https://github.com/nuxt-layers/training/pull/1) | Coordinated Credentials-facing target facet; acceptance pending |
+| [verification contract reconciliation](https://github.com/nuxt-layers/verification/pull/3) | Coordinated Credentials-facing target facet; acceptance pending |
+| [integrations contract](https://github.com/nuxt-layers/integrations/blob/master/CONTRACT.md) | Published target compatibility 1; implementation acceptance conditional |
 | [workflow contract](https://github.com/nuxt-layers/workflow/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [subscription contract](https://github.com/nuxt-layers/subscription/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [scheduler contract](https://github.com/nuxt-layers/scheduler/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
@@ -42,7 +42,7 @@ Apply normative sources within their approved scope. External profile and regula
 | [caching contract](https://github.com/nuxt-layers/caching/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [observability contract](https://github.com/nuxt-layers/observability/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [localisation contract](https://github.com/nuxt-layers/localisation/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
-| [theme-manager contract](https://github.com/nuxt-layers/theme-manager/blob/master/CONTRACT.md) | Unpublished or incomplete required facet; see contract reconciliation |
+| [theme-manager contract](https://github.com/nuxt-layers/theme-manager/blob/master/CONTRACT.md) | Read-only reference; optional real presentation remains inactive until owner integration acceptance |
 | [ui contract](https://github.com/nuxt-layers/ui/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [policy contract](https://github.com/nuxt-layers/policy/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [qualification conceptual design](https://github.com/nuxt-layers/architecture/blob/master/docs/capabilities/qualification/capability-record.md) | Normative semantics; not an implementation binding |
@@ -62,3 +62,8 @@ Apply normative sources within their approved scope. External profile and regula
 | [EU Digital Credentials](https://europass.europa.eu/en/how-issue-european-digital-credentials-learning) | Conditional selected profile |
 | [UK DVS trust framework](https://www.gov.uk/government/collections/uk-digital-verification-services-trust-framework) | Conditional; competent applicability required |
 | [EU 2024/1183](https://eur-lex.europa.eu/eli/reg/2024/1183/oj) | Conditional; no blanket compliance claim |
+
+## Coordinated reconciliation
+
+- [Architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247): Policy discovery and exact provider binding semantics; acceptance pending.
+- [Reporting contract](https://github.com/nuxt-layers/reporting/blob/master/CONTRACT.md) and [Search contract](https://github.com/nuxt-layers/search/blob/master/CONTRACT.md): source contribution interfaces, not reverse runtime dependencies.
