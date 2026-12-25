@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "artefact": "credentials",
+  "requirements": [
+    {
+      "id": "application-database",
+      "kind": "relational-database",
+      "port": "CredentialsPersistence",
+      "contract": "CONTRACT.md",
+      "compatibility": "Owner-scoped durable transaction, atomic uniqueness and optimistic revision, RLS, outbox, migration and restore; reference application PostgreSQL 18, credentials schema; DB-01, APP-02/03.",
+      "optional": false,
+      "failureBehavior": "Refuse affected mutation and qualify uncertain receipt; no substitute volatile store or readiness."
+    },
+    {
+      "id": "qualified-time",
+      "kind": "utc-time-evidence",
+      "port": "Clock",
+      "contract": "CONTRACT.md",
+      "compatibility": "Accepted UTC-01 evidence and Clock-qualified UTC, milliseconds and explicit interval semantics.",
+      "optional": false,
+      "failureBehavior": "Hold sensitive effects; no positive current validity without qualified time."
+    },
+    {
+      "id": "signing-key-facility",
+      "kind": "signing-key-facility",
+      "port": "Cryptographic / Integrations",
+      "contract": "CONTRACT.md",
+      "compatibility": "Scoped key handle, authorised eligible profiles, proof verification and compromise controls; no private key exposure; evidence for selected regulated profile.",
+      "optional": true,
+      "failureBehavior": "Refuse signed issue/presentation and quarantine interim proof; no unsigned fallback.",
+      "absenceBehavior": "Registry-only mode remains possible."
+    }
+  ]
+}
