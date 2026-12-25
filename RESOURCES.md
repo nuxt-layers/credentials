@@ -26,10 +26,10 @@ Apply normative sources within their approved scope. External profile and regula
 | [legal-compliance contract](https://github.com/nuxt-layers/legal-compliance/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [audit contract](https://github.com/nuxt-layers/audit/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [logging contract](https://github.com/nuxt-layers/logging/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
-| [qualification contract reconciliation](https://github.com/nuxt-layers/qualification/pull/1) | Coordinated Credentials-facing target facet; acceptance pending |
-| [assessment contract reconciliation](https://github.com/nuxt-layers/assessment/pull/3) | Coordinated Credentials-facing target facet; acceptance pending |
-| [training contract reconciliation](https://github.com/nuxt-layers/training/pull/1) | Coordinated Credentials-facing target facet; acceptance pending |
-| [verification contract reconciliation](https://github.com/nuxt-layers/verification/pull/3) | Coordinated Credentials-facing target facet; acceptance pending |
+| [qualification public contract](https://github.com/nuxt-layers/qualification/blob/7ccc6112f3a89a9ff425c85f4fe12dfb2f379113/CONTRACT.md) | Accepted Credentials-facing target facet; implementation acceptance conditional |
+| [assessment public contract](https://github.com/nuxt-layers/assessment/blob/e6d989fcea7c31e4f97d0194cb93ce78afb8c32b/CONTRACT.md) | Accepted Credentials-facing target facet; implementation acceptance conditional |
+| [training public contract](https://github.com/nuxt-layers/training/blob/692a6ff2e29d66a7b0350c37ad1c86b41c89e4f9/CONTRACT.md) | Accepted Credentials-facing target facet; implementation acceptance conditional |
+| [verification public contract](https://github.com/nuxt-layers/verification/blob/1d237112d6e3be5367529aceff9906c4e6e84bcf/CONTRACT.md) | Accepted Credentials-facing target facet; implementation acceptance conditional |
 | [integrations contract](https://github.com/nuxt-layers/integrations/blob/master/CONTRACT.md) | Published target compatibility 1; implementation acceptance conditional |
 | [workflow contract](https://github.com/nuxt-layers/workflow/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
 | [subscription contract](https://github.com/nuxt-layers/subscription/blob/master/CONTRACT.md) | Target provider contract; acceptance conditional |
@@ -65,5 +65,5 @@ Apply normative sources within their approved scope. External profile and regula
 
 ## Coordinated reconciliation
 
-- [Architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247): Policy discovery and exact provider binding semantics; acceptance pending.
+- [Architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247): Merged: Policy discovery and exact provider binding semantics.
 - [Reporting contract](https://github.com/nuxt-layers/reporting/blob/master/CONTRACT.md) and [Search contract](https://github.com/nuxt-layers/search/blob/master/CONTRACT.md): source contribution interfaces, not reverse runtime dependencies.

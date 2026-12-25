@@ -54,7 +54,7 @@
         "temporal-validation",
         "temporal-arithmetic"
       ],
-      "purpose": "Use canonical qualified temporal behaviour. Use canonical qualified temporal behaviour. Use canonical qualified temporal behaviour."
+      "purpose": "Use canonical qualified temporal behaviour."
     },
     {
       "capability": "UUIDGenerator",
@@ -74,7 +74,7 @@
         "authenticated-encryption",
         "cryptographic-profiles"
       ],
-      "purpose": "Shared cryptographic primitives and policy-compatible profiles. Shared cryptographic primitives and policy-compatible profiles. Shared cryptographic primitives and policy-compatible profiles."
+      "purpose": "Shared cryptographic primitives and policy-compatible profiles."
     },
     {
       "capability": "Cryptographic",
@@ -103,7 +103,7 @@
         "effective-settings",
         "setting-change"
       ],
-      "purpose": "Configuration owns validation and effective technical settings. Configuration owns validation and effective technical settings. Configuration owns validation and effective technical settings."
+      "purpose": "Configuration owns validation and effective technical settings."
     },
     {
       "capability": "Privacy",
@@ -197,7 +197,7 @@
         "provider-operation",
         "callback-intake"
       ],
-      "purpose": "Provider-neutral authenticated remote operation and reconciliation. Provider-neutral authenticated remote operation and reconciliation. Provider-neutral authenticated remote operation and reconciliation."
+      "purpose": "Provider-neutral authenticated remote operation and reconciliation."
     },
     {
       "capability": "Workflow",
@@ -225,7 +225,7 @@
         "schedule-registration",
         "occurrence-dispatch"
       ],
-      "purpose": "Dispatch due owner work. Dispatch due owner work."
+      "purpose": "Dispatch due owner work."
     },
     {
       "capability": "MessageQueue",
@@ -263,7 +263,7 @@
         "file-delivery",
         "file-deletion"
       ],
-      "purpose": "Scoped file custody/delivery/disposal. Scoped file custody/delivery/disposal. Scoped file custody/delivery/disposal."
+      "purpose": "Scoped file custody/delivery/disposal."
     },
     {
       "capability": "Notifications",
@@ -283,7 +283,7 @@
         "cache-write",
         "cache-invalidation"
       ],
-      "purpose": "Bounded revisioned profile and signed list cache. Bounded revisioned profile and signed list cache. Bounded revisioned profile and signed list cache."
+      "purpose": "Bounded revisioned profile and signed list cache."
     },
     {
       "capability": "Observability",

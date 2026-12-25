@@ -4,7 +4,7 @@
 |---|---|
 | Package | `@nuxt-layers/credentials` |
 | Capability | Credentials, domain capability, service subtype |
-| Contract | Compatibility 1; proposed 1.0.0-target |
+| Contract | Compatibility 1; 1.0.0-target |
 | Status | Documentation target; no implementation, accepted package, release or verification established |
 | Authority | Approved Credentials conceptual design and governing architecture (see [RESOURCES.md](RESOURCES.md)) |
 
@@ -950,7 +950,7 @@ A conforming substitute uses isolated fixture scopes, explicit deterministic clo
 
 ## 9. Provider reconciliation and compatibility
 
-Use only the public root contracts and the exact current target facets. Versions identify contract compatibility, not implementation, release or operational acceptance. Supporting provider facets are proposed in the pull requests below and must be accepted before target operational binding. No provider private API, fallback implementation or backward incompatible change.
+Use only the public root contracts and the exact current target facets. Versions identify contract compatibility, not implementation, release or operational acceptance. The supporting source facets and architectural refinement have been accepted and squash merged at their owning repositories; use the selected compatible public contracts before operational binding. No provider private API, fallback implementation or backward incompatible change.
 
 | Provider | Compatibility | Exact native binding and result rule |
 |---|---|---|
@@ -964,10 +964,10 @@ Use only the public root contracts and the exact current target facets. Versions
 | legal-compliance | 1 | getQualifiedConstraints; hold instructions through public qualified hold facet; use qualified applicability, scope, revision and validity; deny/unknown/hold prevents irreversible disposal. |
 | audit | 1 | Audit.submit and reconcileReceipt (sourceEventId + assertionFingerprint), exact registered definition, authorised event and source-owned durable intent/outcome; only qualified custody acknowledges, uncertain lookup before repeat. |
 | logging | 1 | LoggingService.submit/submitDurable, source declaration and safe event; map accepted/pending/filtered/rejected/uncertain as diagnostics, never Audit custody. |
-| qualification | 1 | QualificationAwardV1.Service.getAward: source-owned award and immutable decision, active final + current complete source evidence; map exact subject/issuer/mandate/scheme/reference/revision and effective interval. Pending supporting PR. |
-| assessment | 1 | AssessmentCredentialsV1.Service.getResultForCredential: current final released admissible exact outcome; result/instrument/issuer/subject/actual scope and freshness confirmed. No award/completion inference. Pending supporting PR. |
-| training | 1 | TrainingCompletionV1.Service.getCompletionDecision; completed final current and no pending/unknown review, exact programme/criteria/source revisions and scope. Corrected requires positively confirmed successor; no accredited qualification inference. Pending supporting PR. |
-| verification | 1 | VerificationCredentialsV1.Service.EvaluateIssuerTrust, VerifyClaim, GetEvaluation, CheckAttestationStatus. Independent sufficient/current qualified evidence only, never Credentials overall status. Pending supporting PR. |
+| qualification | 1 | QualificationAwardV1.Service.getAward: source-owned award and immutable decision, active final + current complete source evidence; map exact subject/issuer/mandate/scheme/reference/revision and effective interval. |
+| assessment | 1 | AssessmentCredentialsV1.Service.getResultForCredential: current final released admissible exact outcome; result/instrument/issuer/subject/actual scope and freshness confirmed. No award/completion inference. |
+| training | 1 | TrainingCompletionV1.Service.getCompletionDecision; completed final current and no pending/unknown review, exact programme/criteria/source revisions and scope. Corrected requires positively confirmed successor; no accredited qualification inference. |
+| verification | 1 | VerificationCredentialsV1.Service.EvaluateIssuerTrust, VerifyClaim, GetEvaluation, CheckAttestationStatus. Independent sufficient/current qualified evidence only, never Credentials overall status. |
 | integrations | 1 | IntegrationsService.getOperationCapabilities, submitProviderOperation, getAttempt/getReceipt/reconcileAttempt; EvidenceDeliveryV1.Destination.deliverEvidence and service.acknowledgeEvidence. Bind scoped connection/operation/version/schema/mapping/authority, exact target digest and key; authenticated callback is evidence, not authority or positive decision. |
 | workflow | 1 | getOutcome, exact CaseBinding and completed procedure evidence; enforce each current applicable required procedure; no Credentials procedure execution. |
 | subscription | 1 | evaluateEntitlement with exact beneficiary/key/quantity and confirmed source revision, current feature eligibility; indeterminate/absence deny selected entitlement, never grants access. |
@@ -982,11 +982,11 @@ Use only the public root contracts and the exact current target facets. Versions
 | localisation | 1 | resolveTranslation, requestTranslation and getJob; source revision/target locale/purpose, select only approved current display rendering. No signed claim translation or mutation; pending/failed/unknown remains original. |
 | theme-manager | No accepted compatibility version | No changes. Optional GUI consumes its public useThemeRuntime().effectiveTheme and semantic tokens only; no private utilities, local theme authority or fallback host workaround. Actual mode activation remains blocked by owner integration acceptance. |
 | ui | 1 | Shared published accessible components/context; semantic tokens and locale, native controls and keyboard parity; never establishes domain permission. |
-| policy | 1 | PolicyService.registerDefinitions, resolvePolicy, evaluatePolicy, qualifyEvaluation. Exact OperationBinding and canonical proposal digest, current result and all required procedures. No local engine. Architecture PR #247 reconciles discovery. |
+| policy | 1 | PolicyService.registerDefinitions, resolvePolicy, evaluatePolicy, qualifyEvaluation. Exact OperationBinding and canonical proposal digest, current result and all required procedures. No local engine. Merged Architecture PR #247 reconciles discovery. |
 
-Authoritative coordinated proposals: [Architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247); [qualification provider facet](https://github.com/nuxt-layers/qualification/pull/1); [training provider facet](https://github.com/nuxt-layers/training/pull/1); [assessment provider facet](https://github.com/nuxt-layers/assessment/pull/3); [verification provider facet](https://github.com/nuxt-layers/verification/pull/3). The accepted master revisions of providers already publishing the necessary contract are used without editing them. The support facets are intentionally limited to the Credentials-facing operations, not declarations that their entire artefact contracts or implementations are complete.
+Accepted reconciliation records: [Architecture PR #247](https://github.com/nuxt-layers/architecture/pull/247); [qualification provider facet](https://github.com/nuxt-layers/qualification/pull/1); [training provider facet](https://github.com/nuxt-layers/training/pull/1); [assessment provider facet](https://github.com/nuxt-layers/assessment/pull/3); [verification provider facet](https://github.com/nuxt-layers/verification/pull/3). The four source-provider facets are published in their owning repositories' master branches; use the accepted public contract versions and record selected revisions in the host lockfile. Other providers already publishing the necessary contract were used without editing them. The support facets are intentionally limited to the Credentials-facing operations, not declarations that their entire artefact contracts or implementations are complete.
 
-All mandatory provider interfaces have target semantics and selected-mode admission rules. Operational readiness requires accepted matching versions and qualifying real evidence; pending provider or theme integration is never represented as accepted. Theme Manager is excluded from change scope; presentation is optional and must remain inactive on a real host until its actual public composition is accepted. Its display-only integration can be mocked independently with opaque semantic theme context, never a local theme provider. §7 G2–G4 implementation acceptance, provider interoperability and selected deployment/profile approval remain future evidence; this documentation does not certify them.
+All mandatory provider interfaces have target semantics and selected-mode admission rules. Operational readiness requires accepted matching versions and qualifying real evidence; an accepted target contract is never represented as a verified implementation or operational binding. Theme Manager is excluded from change scope; presentation is optional and must remain inactive on a real host until its actual public composition is accepted. Its display-only integration can be mocked independently with opaque semantic theme context, never a local theme provider. §7 G2–G4 implementation acceptance, provider interoperability and selected deployment/profile approval remain future evidence; this documentation does not certify them.
 
 ## 10. Preserved UUID Generator dependency facet
 

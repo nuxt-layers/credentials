@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Reconciled owner-specific source, trust, policy, integration and IAM bindings; added explicit reporting/search contributions, selected-profile rules, event and component signatures, and qualifying failure behaviour. Coordinated supporting contract proposals remain subject to acceptance.
+- Reconciled owner-specific source, trust, policy, integration and IAM bindings; added explicit reporting/search contributions, selected-profile rules, event and component signatures, and qualifying failure behaviour. Coordinated architectural and source-provider target contracts accepted at their owning repositories. Optional real presentation remains gated by the unchanged Theme Manager integration.
 
 ### Preserved
 
